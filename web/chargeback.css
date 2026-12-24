@@ -1,0 +1,158 @@
+/* Análise de chargeback (v1.37). Tudo dentro de #cb. Okabe-Ito com forma além da cor (o Matheus é daltônico):
+   reembolso ◆ azul, chargeback perdido ■ vermelhão, em aberto ▲ laranja (hachurado no gráfico), ganho ● verde. */
+#cb { --re: #0072B2; --cb: #D55E00; --ab: #E69F00; --ok: #009E73; display: flex; flex-direction: column; gap: 14px; }
+#cb h2 { font-size: 16px; margin: 0; }
+#cb .num { font-variant-numeric: tabular-nums; }
+.cb-filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cb-conteudo { display: contents; }
+.cb-pilula { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 0 12px; min-height: 34px; cursor: pointer; font: inherit; font-weight: 500; }
+.cb-pilula.todas { font-weight: 600; }
+.cb-pilula[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.cb-pilula:focus-visible, .cb-data:focus-visible, .cb-busca:focus-visible { outline: 2px solid var(--dado); outline-offset: 2px; }
+.cb-sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+.cb-custom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cb-custom[hidden] { display: none; }
+.cb-data, .cb-busca { font: inherit; font-size: 16px; padding: 4px 10px; min-height: 34px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); }
+.cb-busca { width: 220px; }
+.cb-bloco { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 18px 20px; box-shadow: var(--sombra); }
+.cb-cab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-bottom: 12px; }
+.cb-scroll { overflow-x: auto; }
+#cb table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#cb th { font-weight: 600; color: var(--text-2); text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+#cb td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+#cb th:first-child, #cb td:first-child, #cb .esq { text-align: left; }
+#cb .det { display: block; font-size: 12px; color: var(--text-3); }
+#cb .m { font-style: normal; margin-right: 5px; }
+.m-re { color: var(--re); } .m-cb { color: var(--cb); } .m-ab { color: var(--ab); } .m-ok { color: var(--ok); } .m-ne { color: var(--text-3); }
+.cb-sinal { font-weight: 600; white-space: nowrap; }
+.cb-tag { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.cb-tag.re { background: color-mix(in srgb, var(--re) 14%, transparent); color: var(--re); }
+.cb-tag.novo { background: var(--re); color: #fff; }
+.cb-tag.cb { background: color-mix(in srgb, var(--cb) 14%, transparent); color: var(--cb); }
+.cb-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.cb-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 18px; border-top-width: 4px; box-shadow: var(--sombra); }
+.cb-kpi b { display: block; font-size: 13px; font-weight: 600; }
+.cb-kpi strong { display: block; font-size: 28px; letter-spacing: -0.02em; margin: 4px 0 2px; }
+.cb-kpi > span { display: block; font-size: 12.5px; color: var(--text-2); }
+.k-re { border-top-color: var(--re); } .k-cb, .k-tx { border-top-color: var(--cb); } .k-tot { border-top-color: var(--text); }
+.cb-medidor { position: relative; height: 8px; border-radius: 999px; background: var(--surface-3); margin: 10px 0 4px; }
+.cb-medidor span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--cb); }
+.cb-medidor i { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); }
+.cb-marcas { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-3); }
+.cb-partes { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--surface-3); margin: 10px 0 6px; }
+.cb-partes span { display: block; height: 100%; }
+.cb-legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--text-2); }
+.cb-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.cb-legenda i.cb-hach { background: repeating-linear-gradient(45deg, var(--ab) 0 3px, transparent 3px 5px); outline: 1px solid var(--ab); }
+#grafico { width: 100%; height: 230px; display: block; }
+.cb-barra { display: inline-block; height: 8px; border-radius: 999px; background: var(--cb); vertical-align: middle; }
+#cb tr.alto td:first-child b::after { content: " ▲"; color: var(--cb); font-size: 11px; }
+.cb-duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.cb-juntas { gap: 24px; }
+.cb-linha { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr) minmax(0, 11em); gap: 10px; align-items: center; padding: 6px 0; font-size: 13px; }
+.cb-linha .num { text-align: right; }
+.cb-trilho { height: 10px; border-radius: 999px; background: var(--surface-3); overflow: hidden; display: flex; }
+.cb-trilho span { display: block; height: 100%; }
+.cb-abas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cb-prazos { border-color: var(--ab); }
+.cb-prazo { display: grid; grid-template-columns: 110px 1fr auto; gap: 4px 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+.cb-prazo:first-of-type { border-top: 0; }
+.cb-dias { font-weight: 700; font-size: 15px; }
+#cb tr.atual td { background: var(--surface-2); font-weight: 600; }
+.cb-notas { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 20px; }
+.cb-notas summary { cursor: pointer; font-weight: 600; }
+.cb-notas p { color: var(--text-2); max-width: 900px; }
+#mais { align-self: flex-start; margin-top: 10px; }
+@media (max-width: 960px) { .cb-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .cb-duas { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .cb-kpis { grid-template-columns: 1fr; } .cb-prazo { grid-template-columns: 1fr; } }
+
+/* Controle de Chargeback (v1.39) */
+#cb .botao.primario, .ct-dialogo .botao.primario { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.ct-topo { flex-direction: row; align-items: center; }
+.ct-topo #atualizado { flex-basis: 100%; text-align: right; }
+.ct-linha { margin-bottom: 12px; }
+.ct-rot { min-width: 64px; margin: 0; white-space: nowrap; }
+.ct-fila { display: flex; flex-direction: column; gap: 10px; }
+.ct-caso { display: grid; grid-template-columns: 130px minmax(0, 1fr) minmax(0, 340px); gap: 14px 18px; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--surface); }
+.ct-caso.urg { border-color: var(--cb); border-left-width: 4px; }
+.ct-prazo b { display: block; font-size: 22px; line-height: 1.15; }
+.ct-prazo span { display: block; font-size: 12px; color: var(--text-3); }
+.ct-l1 { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.ct-l1 b { font-size: 15px; }
+.ct-det { font-size: 12.5px; color: var(--text-2); margin-top: 4px; }
+.ct-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ct-acoes .botao { height: 32px; font-size: 13px; }
+.ct-sem { color: var(--text-3); cursor: default; }
+.ct-campos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.ct-campos label > * { width: 100%; min-width: 0; }
+.ct-campos label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--text-2); }
+.ct-campos .larga { grid-column: 1 / -1; }
+.ct-campos select, .ct-campos textarea, .ct-campos input { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
+.ct-campos textarea { min-height: 56px; resize: vertical; }
+.ct-novo { display: flex; gap: 6px; }
+.ct-novo[hidden] { display: none; }
+.ct-novo input { flex: 1; min-width: 0; }
+.ct-salvo { font-size: 11.5px; color: var(--text-3); min-height: 16px; }
+.ct-salvo.ok { color: var(--ok); }
+.ct-salvo.erro { color: var(--cb); }
+#cb td .pq { display: block; font-size: 12px; color: var(--text-3); }
+#cb td.obs { white-space: normal; min-width: 180px; max-width: 280px; color: var(--text-2); text-align: left; }
+#cb td.qb { white-space: normal; text-align: left; }
+#cb tfoot td { font-weight: 700; border-bottom: 0; }
+.ct-caso.esp { border-left: 4px solid var(--re); }
+#cb .ct-finalizar, .ct-finalizar { border-color: var(--re); color: var(--re); font-weight: 600; }
+.ct-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 12px 10px 16px; border-radius: 10px; display: flex; gap: 12px; align-items: center; box-shadow: 0 6px 24px rgb(0 0 0 / 0.25); font-size: 14px; z-index: 50; }
+.ct-toast[hidden] { display: none; }
+.ct-toast .botao { background: transparent; color: inherit; border-color: currentColor; }
+.ct-dialogo { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); max-width: 540px; width: 92vw; padding: 20px; }
+.ct-dialogo::backdrop { background: rgb(0 0 0 / 0.35); }
+.ct-botoes { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+@media (max-width: 900px) { .ct-caso { grid-template-columns: 1fr; } }
+
+/* v1.41: régua da taxa de chargeback (barras comparadas) e caixa do gráfico */
+.cb-kpi > span + span { margin-top: 2px; }
+.cb-reguas { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 8px; }
+.cb-regua { display: grid; grid-template-columns: 8.6em minmax(0, 1fr) 3.6em; gap: 8px; align-items: center; font-size: 12px; color: var(--text-2); }
+.cb-regua-t { height: 8px; border-radius: 4px; background: var(--surface-3); overflow: hidden; display: block; }
+.cb-regua-t span { display: block; height: 100%; border-radius: 4px; }
+.cb-regua .num { text-align: right; }
+.cb-regua .forte { color: var(--text); font-weight: 700; }
+.cb-alerta { color: var(--text); font-weight: 500; }
+.cb-com-dica { position: relative; }
+.cb-dica { position: absolute; z-index: 5; pointer-events: none; min-width: 210px; display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: 0 6px 20px rgb(0 0 0 / 0.14); font-size: 12.5px; color: var(--text-2); }
+.cb-dica[hidden] { display: none; }
+.cb-dica b { color: var(--text); }
+.cb-dica span { display: flex; justify-content: space-between; gap: 12px; }
+.cb-dica span b { margin-left: auto; }
+.cb-dica em { font-style: normal; }
+.cb-regua-n { white-space: nowrap; }
+.cb-dica small { color: var(--text-3); }
+.cb-dica-tot { border-top: 1px solid var(--border); padding-top: 4px; margin-top: 2px; }
+#grafico { cursor: crosshair; }
+
+/* v1.41: títulos de coluna que ordenam */
+.cb-ord { all: unset; cursor: pointer; font-weight: 600; color: var(--text-2); white-space: nowrap; border-radius: 4px; }
+.cb-ord:hover { color: var(--text); }
+.cb-ord.ativo { color: var(--text); }
+.cb-ord:focus-visible { outline: 2px solid var(--dado); outline-offset: 2px; }
+
+/* v1.43: chargebacks por método de pagamento no cartão da taxa */
+.cb-meios-t { margin-top: 10px; font-weight: 600; color: var(--text) !important; }
+.cb-meios { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; color: var(--text-2); }
+.cb-meios span { display: flex; align-items: center; gap: 6px; }
+.cb-meios i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.cb-meios b { margin-left: auto; color: var(--text); }
+
+/* v1.45: Mostrar mais */
+.cb-mais { margin-top: 10px; }
+
+/* v1.48: linha Outros que abre o resto */
+#cb tr.cb-outros td { font-weight: 600; }
+#cb tr.cb-sub td { color: var(--text-2); background: var(--surface-2); }
+#cb tr.cb-sub td:first-child { padding-left: 26px; }
+
+/* v1.50: % sobre o total dos chargebacks */
+#cb .cb-kpi .cb-pc { display: inline; font-weight: 600; color: var(--text); font-size: 11.5px; }
+#cb .cb-kpi > .cb-umalinha { font-size: 12px; letter-spacing: -0.01em; }
+#cb .cb-kpi .cb-pc { white-space: nowrap; }

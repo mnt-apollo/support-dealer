@@ -3,33 +3,96 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Suporte · Dealer</title>
+  <title>Análise do Suporte · Suporte · Dealer</title>
   <link rel="icon" href="/marca/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png">
   <meta name="theme-color" content="#15191e">
+  <script type="module" src="/saude.js"></script>
+  <link rel="stylesheet" href="/style.css">
   <script>try { var t = localStorage.getItem("tema"); if (t === "claro" || t === "escuro") document.documentElement.dataset.tema = t; } catch (e) {}</script>
   <link rel="stylesheet" href="/shell.css">
   <link rel="stylesheet" href="/dealer.css">
-  <style>
-    /* Espaço da barra lateral do Dealer, como nos outros apps: --sh-w vem do shell.css (aberta, recolhida ou 0 no celular). */
-    :root { --lateral: 248px; }
-    body.sh { --lateral: var(--sh-w); }
-    #versao { display: none; }
-    #conteudo { max-width: 1320px; margin-left: var(--lateral); padding: 28px 32px 48px; }
-    @media (max-width: 860px) { #conteudo { margin-left: 0; padding: 20px 16px 40px; } }
-    h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -.02em; }
-    .sub { color: var(--text-2, #60646c); margin: 0; }
-  </style>
+  <link rel="stylesheet" href="/chargeback.css">
+  <link rel="stylesheet" href="/suporte.css">
 </head>
 <body>
-  <!-- Barra lateral do Dealer (shell.js, cópia idêntica da do Office). O menu vem do Office (/api/menu).
-       data-area = id deste espaço em PORTAL_LINKS do Office; é o item que a barra marca como ativo. -->
   <div id="versao"></div>
   <script src="/shell.js" data-area="support" data-eu="/api/menu" data-rotulo="Suporte" data-tema="#versao .tema-botao"></script>
 
   <main id="conteudo">
-    <h1>Suporte</h1>
-    <p class="sub">Página em construção.</p>
+   <div id="cb" class="sp">
+    <header class="cabeca">
+      <div class="cabeca-titulo">
+        <h1>Análise do Suporte</h1>
+        <p class="sub">E-mails de atendimento das lojas, lidos do Gmail de cada caixa de 15 em 15 minutos (só leitura). Horários de Brasília.</p>
+      </div>
+      <div class="acoes"><span class="sub" id="atualizado"></span></div>
+    </header>
+    <div id="aviso" class="aviso" hidden></div>
+
+    <section class="cb-bloco" id="ligar" hidden></section>
+
+    <div id="painel" hidden>
+    <div class="cb-filtros" id="lojas" role="group" aria-label="Lojas (escolha uma ou várias)"></div>
+    <div class="cb-filtros">
+      <span class="sub">Período</span><span id="periodos" class="cb-conteudo"></span>
+      <span class="cb-sep"></span><span class="sub">Pessoa</span><select class="cb-data" id="pessoa" aria-label="Pessoa da equipe"></select>
+    </div>
+
+    <section class="cb-kpis" id="kpis"></section>
+
+    <section class="cb-bloco">
+      <div class="cb-cab"><div><h2>Chegaram × respondidos por dia</h2><span class="sub">Chegaram = e-mails de clientes. Respondidos = respostas da equipe. Passe o mouse num dia para ver os números.</span></div></div>
+      <div class="sp-graf" id="graf"></div>
+      <div class="sp-leg"><span><i class="m m-re">◆</i>Chegaram</span><span><i class="m m-ok">●</i>Respondidos</span><span><i class="m m-cb">■</i>Sem resposta no fim do dia (só conversas que chegaram no período)</span></div>
+    </section>
+
+    <div class="cb-duas">
+      <section class="cb-bloco"><div class="cb-cab"><div><h2>Quando os e-mails chegam</h2><span class="sub">Média de e-mails por hora em cada dia da semana, no período. Ajuda a montar a escala.</span></div></div><div id="calor"></div></section>
+      <section class="cb-bloco"><div class="cb-cab"><div><h2>Tempo até a 1ª resposta</h2><span class="sub">Quanto o cliente esperou pela primeira resposta (horas corridas: noite e domingo contam).</span></div></div><div id="faixas"></div></section>
+    </div>
+
+    <section class="cb-bloco">
+      <div class="cb-cab"><div><h2>Equipe</h2><span class="sub">Respostas de cada pessoa no período (uma pessoa por caixa). Clique no título de uma coluna para ordenar.</span></div></div>
+      <div class="cb-scroll"><table id="t-equipe"></table></div>
+    </section>
+
+    <section class="cb-bloco">
+      <div class="cb-cab"><div><h2>Demandas que mais chegaram</h2><span class="sub">Assunto de cada conversa nova, separado pelo sistema pelas palavras do assunto e do começo do e-mail. Comparado com o período anterior do mesmo tamanho.</span></div></div>
+      <div class="cb-scroll"><table id="t-demandas"></table></div>
+    </section>
+
+    <section class="cb-bloco">
+      <div class="cb-cab"><div><h2>Por loja</h2><span class="sub">"Por 100 pedidos" = conversas novas ÷ pedidos da loja no período × 100 (pedidos do Financeiro). Clique no nome para ver só a loja.</span></div></div>
+      <div class="cb-scroll"><table id="t-lojas"></table></div>
+    </section>
+
+    <section class="cb-bloco">
+      <div class="cb-cab"><div><h2><i class="m m-cb">■</i>Sem resposta agora</h2><span class="sub">Conversas em que o cliente escreveu por último. Mais antigas primeiro. Vermelho = esperando há mais de 24 h.</span></div></div>
+      <div class="cb-scroll"><table id="t-fila"></table></div>
+      <div id="fila-mais" style="margin-top:10px"></div>
+    </section>
+    </div>
+
+    <section class="cb-bloco">
+      <div class="cb-cab"><div><h2>Quem cuida de qual caixa</h2><span class="sub">E-mail da caixa de cada loja (Google Workspace) e a pessoa que responde por ela. Loja sem e-mail não é lida.</span></div></div>
+      <div class="cb-scroll"><table id="t-caixas"></table></div>
+    </section>
+
+    <details class="cb-notas">
+      <summary>Como os números são calculados</summary>
+      <p><b>Conversa</b> = uma conversa (thread) do Gmail com pelo menos um e-mail de cliente. <b>Chegaram</b> conta cada e-mail do cliente; <b>conversas novas</b> conta só o primeiro.</p>
+      <p><b>Respondidos</b> = e-mails enviados pela caixa da loja nessas conversas. Respostas automáticas (aviso de ausência etc.) ficam fora.</p>
+      <p><b>1ª resposta</b> = do primeiro e-mail do cliente até a primeira resposta da equipe, em horas corridas. <b>Mediana</b> = metade das conversas foi respondida em menos que isso.</p>
+      <p><b>Sem resposta</b> = o último e-mail da conversa é do cliente (até 20 dias). Some sozinha quando alguém responde. No gráfico, a linha conta só as conversas que chegaram no período escolhido.</p>
+      <p><b>Fica de fora</b>: propaganda, redes sociais, e-mails automáticos (com descadastro, "no-reply", avisos de Shopify, PayPal, transportadoras e apps) e e-mails de outras caixas da própria loja. O formulário de contato da Shopify entra como cliente (o cliente vem no "responder para").</p>
+      <p><b>Demanda</b>: o sistema lê o assunto e o começo do primeiro e-mail do cliente e escolhe uma das categorias. Esse texto não é guardado, só a categoria.</p>
+      <p><b>Privacidade</b>: de cada e-mail ficam só o horário, a loja, a conversa, o número do pedido (quando houver), a categoria e se é do cliente ou da equipe. Nome, endereço e texto do cliente não vão para o sistema. Acesso ao Gmail é só de leitura.</p>
+    </details>
+   </div>
   </main>
+  <div class="cb-dica sp-dica" id="dica" hidden></div>
+  <script type="module" src="/versions.js"></script>
+  <script type="module" src="/suporte.js"></script>
 </body>
 </html>
