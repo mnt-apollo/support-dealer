@@ -1,0 +1,24 @@
+{
+  // support-dealer: página do Dealer publicada a partir deste repositório. O deploy acontece pelo push para o GitHub
+  // (Workers Builds: "npx wrangler deploy"). O "name" tem de ser igual ao do Worker na Cloudflare.
+  "name": "support-dealer",
+  "main": "cloud/worker.js",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "web",
+    "binding": "ASSETS",
+    // A página só é entregue depois que o Worker confere o login.
+    "run_worker_first": true
+  },
+  // O Office monta o menu da barra lateral e diz quem tem acesso (ligação interna, fora da internet).
+  "services": [{ "binding": "PORTAL", "service": "office-dealers", "entrypoint": "Permissoes" }],
+  "vars": {
+    // Login (Zero Trust > Access > aplicativo deste endereço). Mesmo time do Office, Financeiro e Operacional.
+    "ACCESS_TEAM_DOMAIN": "pedro-bc3.cloudflareaccess.com",
+    // Preencher com o "Application Audience (AUD) tag" do aplicativo no Access.
+    // Enquanto estiver vazio, o endereço responde só "login ainda não configurado": nada fica aberto.
+    "ACCESS_AUD": "",
+    // Id do espaço no Office (PORTALS e PORTAL_LINKS de lá). Quem não tem esse espaço recebe 403.
+    "PORTAL_ID": "support"
+  }
+}

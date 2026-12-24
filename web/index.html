@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support · Dealer</title>
+  <link rel="icon" href="/marca/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png">
+  <meta name="theme-color" content="#15191e">
+  <script>try { var t = localStorage.getItem("tema"); if (t === "claro" || t === "escuro") document.documentElement.dataset.tema = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="/shell.css">
+  <link rel="stylesheet" href="/dealer.css">
+  <style>
+    main { max-width: 1100px; margin: 0 auto; padding: 28px 24px 60px; }
+    h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -.02em; }
+    .sub { color: var(--text-2, #60646c); margin: 0; }
+  </style>
+</head>
+<body>
+  <!-- Barra lateral do Dealer (shell.js, cópia idêntica da do Office). O menu vem do Office (/api/menu).
+       data-area = id deste espaço em PORTAL_LINKS do Office; é o item que a barra marca como ativo. -->
+  <div id="versao"></div>
+  <script src="/shell.js" data-area="support" data-eu="/api/menu" data-rotulo="Support" data-tema="#versao .tema-botao"></script>
+
+  <main id="conteudo">
+    <h1>Support</h1>
+    <p class="sub">Página em construção.</p>
+  </main>
+</body>
+</html>
