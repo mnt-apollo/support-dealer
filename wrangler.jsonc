@@ -13,7 +13,17 @@
     "run_worker_first": true
   },
   // O Office monta o menu da barra lateral e diz quem tem acesso (ligação interna, fora da internet).
-  "services": [{ "binding": "PORTAL", "service": "office-dealers", "entrypoint": "Permissoes" }],
+  "services": [
+    { "binding": "PORTAL", "service": "office-dealers", "entrypoint": "Permissoes" },
+    // Pedidos por dia de cada loja (coluna "Por 100 pedidos"), só leitura.
+    { "binding": "FINANCEIRO", "service": "dealer-financeiro", "entrypoint": "LeituraOffice" }
+  ],
+  // Banco do Suporte (e-mails das caixas, cadastro das caixas, sincronia e saúde).
+  "durable_objects": { "bindings": [{ "name": "BANCO", "class_name": "Banco" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Banco"] }],
+  // Lê as caixas do Gmail de 15 em 15 minutos.
+  "triggers": { "crons": ["*/15 * * * *"] },
+  // Segredo (não fica no repositório): GOOGLE_SERVICE_ACCOUNT = JSON inteiro da chave da conta de serviço do Google.
   "vars": {
     // Login (Zero Trust > Access > aplicativo deste endereço). Mesmo time do Office, Financeiro e Operacional.
     "ACCESS_TEAM_DOMAIN": "pedro-bc3.cloudflareaccess.com",
@@ -21,6 +31,8 @@
     // Enquanto estiver vazio, o endereço responde só "login ainda não configurado": nada fica aberto.
     "ACCESS_AUD": "63f62a2f4ce2cc12ce1b4fe1ecaca2e89e08a133c335bc340f1c092b2caaf44c",
     // Id do espaço no Office (PORTALS e PORTAL_LINKS de lá). Quem não tem esse espaço recebe 403.
-    "PORTAL_ID": "support"
+    "PORTAL_ID": "support",
+    // Lojas do Dealer (as mesmas do Financeiro e do Operacional).
+    "SHOPS": "[{\"key\":\"apollo\",\"name\":\"Apollo Blades\",\"domain\":\"ee4a7d-2.myshopify.com\"},{\"key\":\"renazi\",\"name\":\"Renazi\",\"domain\":\"ca9076-f1.myshopify.com\"},{\"key\":\"colosy\",\"name\":\"Colosy\",\"domain\":\"c0b9e0-dd.myshopify.com\"},{\"key\":\"kayse\",\"name\":\"Kayse\",\"domain\":\"ff43aa-92.myshopify.com\"},{\"key\":\"coreille\",\"name\":\"Coreille\",\"domain\":\"ntgcf5-m8.myshopify.com\"},{\"key\":\"stride\",\"name\":\"Stride Trail\",\"domain\":\"1qjciu-jy.myshopify.com\"},{\"key\":\"norway\",\"name\":\"Norway Outdoors\",\"domain\":\"ggbsxv-ff.myshopify.com\"},{\"key\":\"holanda\",\"name\":\"Norway Holanda\",\"domain\":\"xw41w2-hw.myshopify.com\"},{\"key\":\"field\",\"name\":\"Norway Field\",\"domain\":\"vhzuzk-kv.myshopify.com\"},{\"key\":\"lenorway\",\"name\":\"Le Norway\",\"domain\":\"grj9pa-5z.myshopify.com\",\"parada\":true},{\"key\":\"velso\",\"name\":\"The Velso\",\"domain\":\"tacuif-hi.myshopify.com\"},{\"key\":\"esparta\",\"name\":\"Esparta Store\",\"domain\":\"loja-sparta-store.myshopify.com\",\"moeda\":\"BRL\"}]"
   }
 }
