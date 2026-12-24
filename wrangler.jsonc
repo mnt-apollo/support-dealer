@@ -4,6 +4,8 @@
   "name": "support-dealer",
   "main": "cloud/worker.js",
   "compatibility_date": "2026-10-01",
+  // Endereço do Worker (o mesmo do aplicativo "Support" no Cloudflare Access).
+  "routes": [{ "pattern": "support.apolloentity.com", "custom_domain": true }],
   "assets": {
     "directory": "web",
     "binding": "ASSETS",
@@ -17,7 +19,7 @@
     "ACCESS_TEAM_DOMAIN": "pedro-bc3.cloudflareaccess.com",
     // Preencher com o "Application Audience (AUD) tag" do aplicativo no Access.
     // Enquanto estiver vazio, o endereço responde só "login ainda não configurado": nada fica aberto.
-    "ACCESS_AUD": "",
+    "ACCESS_AUD": "63f62a2f4ce2cc12ce1b4fe1ecaca2e89e08a133c335bc340f1c092b2caaf44c",
     // Id do espaço no Office (PORTALS e PORTAL_LINKS de lá). Quem não tem esse espaço recebe 403.
     "PORTAL_ID": "support"
   }
