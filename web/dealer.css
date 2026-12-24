@@ -1,0 +1,65 @@
+/* Estilo base do Dealer: as mesmas cores neutras, o mesmo azul, a mesma fonte, os mesmos cantos e o mesmo título
+   em todos os apps (Office, Lucro, Tracking, Financeiro). Um arquivo só, copiado igual nos quatro, carregado por
+   último: mudou aqui, copie para os outros três. Só aparência: não muda dado nem comportamento de nenhum app.
+
+   Cada app chama as cores por nomes próprios (--text ou --tx, --border ou --line). Aqui os valores ficam em
+   --dl-* e são entregues a todos esses nomes. */
+:root:root:root {
+  --dl-bg: #fafafa; --dl-s1: #ffffff; --dl-s2: #f6f6f8; --dl-s3: #ececf0;
+  --dl-b1: #e8e8ec; --dl-b2: #d9d9e0; --dl-b3: #b9bbc6;
+  --dl-t1: #15191e; --dl-t2: #60646c; --dl-t3: #8b8d98;
+  --dl-dado: #2f4b8f; --dl-dado-fill: rgba(47, 75, 143, 0.1);
+  --dl-font: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --dl-r: 16px; --dl-r-s: 10px;
+
+  --bg: var(--dl-bg);
+  --surface: var(--dl-s1); --surface-2: var(--dl-s2); --surface2: var(--dl-s2); --surface-3: var(--dl-s3); --surface3: var(--dl-s3);
+  --border: var(--dl-b1); --line: var(--dl-b1); --border-strong: var(--dl-b2); --line2: var(--dl-b2); --border-3: var(--dl-b3); --line3: var(--dl-b3);
+  --text: var(--dl-t1); --tx: var(--dl-t1); --text-2: var(--dl-t2); --tx2: var(--dl-t2); --text-3: var(--dl-t3); --tx3: var(--dl-t3);
+  --dado: var(--dl-dado); --dado-fill: var(--dl-dado-fill);
+  --font: var(--dl-font); --r: var(--dl-r); --r-s: var(--dl-r-s);
+}
+/* Escuro: escolhido pela pessoa (data-theme no Office, data-tema nos outros)... */
+:root:root:root[data-theme="dark"], :root:root:root[data-tema="escuro"] {
+  --dl-bg: #0b0c0f; --dl-s1: #121419; --dl-s2: #171a20; --dl-s3: #20242c;
+  --dl-b1: #22262e; --dl-b2: #2c313b; --dl-b3: #3f4552;
+  --dl-t1: #eceef2; --dl-t2: #a3aab8; --dl-t3: #6f7787;
+  --dl-dado: #7b93ff; --dl-dado-fill: rgba(123, 147, 255, 0.12);
+}
+/* ...ou o do computador, quando a pessoa não escolheu. */
+@media (prefers-color-scheme: dark) {
+  :root:root:root:not([data-theme="light"]):not([data-tema="claro"]) {
+    --dl-bg: #0b0c0f; --dl-s1: #121419; --dl-s2: #171a20; --dl-s3: #20242c;
+    --dl-b1: #22262e; --dl-b2: #2c313b; --dl-b3: #3f4552;
+    --dl-t1: #eceef2; --dl-t2: #a3aab8; --dl-t3: #6f7787;
+    --dl-dado: #7b93ff; --dl-dado-fill: rgba(123, 147, 255, 0.12);
+  }
+}
+
+/* Fonte: Inter em tudo, nos dois temas. */
+:root:root:root body { font-family: var(--dl-font); letter-spacing: 0; }
+
+/* Título da página: o mesmo tamanho e peso em todos. */
+:root:root:root :is(.page-head, .cab, #conteudo) h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+
+/* Margens do conteúdo: 28px abaixo da faixa do topo, 32px dos lados. */
+:root:root:root .page-inner { padding: 28px 32px 80px; }                              /* Office */
+:root:root:root body.sh .wrap { padding: 28px 32px 80px; }                            /* Lucro */
+:root:root:root body.sh .topo { padding-right: 190px; }                               /* Tracking */
+:root:root:root body.sh .conteudo { padding: calc(var(--topo) + 20px) 32px 28px calc(var(--trilho) + 32px); }
+
+/* Faixa do topo (54px, com a conta no canto direito). No Lucro, a fileira de lojas mora nela. */
+:root:root:root body.sh .top { position: fixed; top: 0; right: 0; left: var(--sh-w); z-index: 84; display: flex; align-items: center; height: var(--sh-top); max-width: none; margin: 0; padding: 0 190px 0 32px; border-bottom: 1px solid var(--dl-b1); background: var(--dl-bg); }
+:root:root:root body.sh .top .lojas { justify-content: flex-start; }
+
+/* Celular (até 860px): margens menores, título menor e nada empurra a página para o lado. Só vale em tela estreita:
+   no computador nada muda. As tabelas largas rolam dentro da própria caixa (regras de cada app). */
+@media (max-width: 860px) {
+  :root:root:root body { overflow-x: clip; }
+  :root:root:root :is(.page-head, .cab, #conteudo) h1 { font-size: 25px; line-height: 1.2; }
+  :root:root:root .page-inner { padding: 18px 16px 64px; }                            /* Office */
+  :root:root:root body.sh .wrap { padding: 18px 16px 60px; }                          /* Lucro */
+  :root:root:root body.sh .topo { left: 0; padding: 0 56px 0 60px; }                  /* Tracking */
+  :root:root:root body.sh .conteudo { padding: calc(var(--topo) + 14px) 16px 24px; }
+  :root:root:root body.sh .top { left: 0; padding: 0 56px 0 60px; }                   /* Lucro: faixa do topo */
+}

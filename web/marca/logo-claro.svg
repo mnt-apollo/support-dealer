@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 40" width="150" height="40">
+  <rect x="5" y="9" width="19" height="19" rx="6" fill="none" stroke="#121212" stroke-width="4.5"/>
+  <rect x="16" y="13" width="19" height="19" rx="6" fill="none" stroke="#2f4b8f" stroke-width="4.5"/>
+  <text x="44" y="28" fill="#121212" font-family="Inter, -apple-system, Arial, sans-serif" font-size="24" font-weight="800" letter-spacing="-0.8">dealer</text>
+</svg>
