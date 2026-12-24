@@ -11,7 +11,12 @@
   <link rel="stylesheet" href="/shell.css">
   <link rel="stylesheet" href="/dealer.css">
   <style>
-    main { max-width: 1100px; margin: 0 auto; padding: 28px 24px 60px; }
+    /* Espaço da barra lateral do Dealer, como nos outros apps: --sh-w vem do shell.css (aberta, recolhida ou 0 no celular). */
+    :root { --lateral: 248px; }
+    body.sh { --lateral: var(--sh-w); }
+    #versao { display: none; }
+    #conteudo { max-width: 1320px; margin-left: var(--lateral); padding: 28px 32px 48px; }
+    @media (max-width: 860px) { #conteudo { margin-left: 0; padding: 20px 16px 40px; } }
     h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -.02em; }
     .sub { color: var(--text-2, #60646c); margin: 0; }
   </style>
