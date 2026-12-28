@@ -18,6 +18,7 @@
   // Usado só se o app não conseguir perguntar ao Office.
   // Uma linha curta por versão: o quê, sem explicar.
   var VERSOES = [
+    { v: 'v6.64', date: '28/12/2026', nota: 'Suporte ganha sub-abas: Todas as lojas e Apollo Blades' },
     { v: 'v6.63', date: '24/12/2026', nota: 'Support passa a se chamar Suporte e fica logo abaixo do Operacional na barra lateral' },
     { v: 'v6.62', date: '24/12/2026', nota: 'Nova página Support na barra lateral (support.apolloentity.com)' },
     { v: 'v6.61', date: '24/12/2026', nota: 'Atividades: a data "Desde" fica no lado direito do card' },

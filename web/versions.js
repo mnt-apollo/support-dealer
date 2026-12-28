@@ -2,6 +2,7 @@
 // ("Suporte v1.1"). REGRA: toda mudança publicada ganha uma versão nova aqui no topo (data e o que mudou, em português
 // simples). Este arquivo também cria o botão claro/escuro que a barra lateral aciona (data-tema="#versao .tema-botao").
 export const VERSIONS = [
+  { v: "v1.2", date: "28/12/2026", notes: ["Sub-abas por loja na barra lateral: Todas as lojas e Apollo Blades (página da Apollo Blades ainda em construção)."] },
   { v: "v1.1", date: "24/12/2026", notes: ["Tema claro e escuro: o botão do menu da conta (na barra lateral) agora troca o tema também no Suporte."] },
   { v: "v1.0", date: "24/12/2026", notes: ["Análise do Suporte no espaço próprio (support.apolloentity.com), vinda do Operacional."] },
 ];

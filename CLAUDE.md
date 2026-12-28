@@ -22,6 +22,12 @@ E-mails de atendimento das lojas, lidos do Gmail de cada caixa. Página `web/ind
 - Gráfico Chegaram × respondidos: a linha "Sem resposta no fim do dia" conta só conversas que chegaram no período
   (`semRespostaNoPeriodo`).
 
+## Sub-abas por loja (v1.2, 28/12/2026)
+
+Na barra lateral, o Suporte é um grupo (como o Financeiro): **Todas as lojas** (`/`, `data-area="support"`, a Análise) e
+uma sub-aba por loja. Hoje só **Apollo Blades** (`web/apollo.html`, `data-area="support-apollo"`, em construção). Sub-aba
+nova = página `web/<loja>.html` aqui + entrada em `PORTAL_LINKS` do Office (`"portal":"support","group":"Suporte","id":"support-<loja>"`).
+
 ## Regras comuns do Dealer
 
 - `web/shell.js`, `web/shell.css`, `web/dealer.css` são cópias idênticas das do Office: não editar aqui.
